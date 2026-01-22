@@ -1,131 +1,100 @@
-# Analyse de Dataset Spotify - Projet ML
+# Classification Multi-Classe des Genres Musicaux
 
-Projet d'analyse et de machine learning sur le dataset Spotify Tracks contenant plus de 100 000 morceaux répartis sur 125 genres différents.
+Projet de Machine Learning - IMT S6
 
-## Description du projet
+## Objectif
 
-Ce projet analyse les caractéristiques audio de tracks Spotify pour comprendre les patterns musicaux et les relations entre les différentes features audio et la popularité des morceaux.
+Prédire le **genre musical** (`track_genre`) d'un morceau Spotify à partir de ses caractéristiques audio numériques (energy, acousticness, tempo, etc.).
 
-## Dataset
+## Méthodologie "Goldilocks"
 
-**Source**: [Spotify Tracks Dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset)
+Sélection de **10 genres** avec des corrélations équilibrées (0.3 < |corr| < 0.85) pour éviter les données trop faciles ou trop bruitées :
 
-**Caractéristiques du dataset**:
-- 125 genres musicaux différents
-- Caractéristiques audio pour chaque track (danceability, energy, valence, etc.)
-- Score de popularité (0-100)
-- Métadonnées (artistes, albums, durée, etc.)
+`comedy`, `german`, `hardcore`, `idm`, `iranian`, `new-age`, `piano`, `power-pop`, `show-tunes`, `world-music`
 
-### Colonnes principales
+- ~1000 morceaux par genre
+- Classes parfaitement équilibrées
 
-- `track_id`, `artists`, `album_name`, `track_name` - Identifiants
-- `popularity` - Score de popularité (0-100)
-- `duration_ms` - Durée en millisecondes
-- `explicit` - Contenu explicite (boolean)
-- `danceability` - Aptitude à la danse (0.0-1.0)
-- `energy` - Intensité et activité (0.0-1.0)
-- `key` - Tonalité musicale
-- `loudness` - Volume global en décibels
-- `mode` - Mode majeur/mineur
-- `speechiness` - Présence de paroles parlées (0.0-1.0)
-- `acousticness` - Niveau acoustique (0.0-1.0)
-- `instrumentalness` - Contenu instrumental (0.0-1.0)
-- `liveness` - Présence d'audience (0.0-1.0)
-- `valence` - Positivité musicale (0.0-1.0)
-- `tempo` - Tempo en BPM
-- `time_signature` - Signature rythmique
-- `track_genre` - Genre musical
+## Structure du Projet
+
+| Notebook | Description |
+|----------|-------------|
+| [exploration_multiclasse.ipynb](exploration_multiclasse.ipynb) | EDA, sélection des genres, analyse des distributions |
+| [preprocessing_unsupervised.ipynb](preprocessing_unsupervised.ipynb) | Pipeline de pré-traitement, K-Means, PCA |
+| [modeling_baseline.ipynb](modeling_baseline.ipynb) | Entraînement des modèles baseline |
+| [finetuning_evaluation.ipynb](finetuning_evaluation.ipynb) | Optimisation hyperparamètres, évaluation finale |
+
+## Pipeline de Traitement
+
+1. **Train/Test Split** : 80/20 stratifié
+2. **Features numériques** (11) : StandardScaler
+3. **Features catégorielles** (4) : OneHotEncoder
+4. **Total** : 32 features après encodage
+
+## Modèles Comparés
+
+| Modèle | Accuracy Test | F1-Score |
+|--------|--------------|----------|
+| Logistic Regression (Softmax) | 0.621 | 0.612 |
+| Random Forest | 0.786 | 0.785 |
+| **HistGradientBoosting** | **0.801** | **0.802** |
+
+## Résultats Clés
+
+### Genres les mieux classés (F1-score)
+1. **Comedy** : 0.95 - Signature audio très distinctive (speechiness élevé)
+2. **Iranian** : 0.92 - Caractéristiques musicales uniques
+3. **IDM** : 0.86 - Instrumentalness élevé
+
+### Genres les plus confondus
+- `new-age` <-> `piano` (similarité acoustique)
+- `power-pop` <-> `hardcore` (energy similaire)
+
+### Top 3 Features les plus importantes
+1. **Popularity** (0.36) - Influence majeure
+2. **Instrumentalness** (0.13) - Distingue les genres vocaux/instrumentaux
+3. **Acousticness** (0.11) - Sépare les genres acoustiques/électroniques
+
+## Analyse Non Supervisée (K-Means)
+
+- **Silhouette Score** : 0.18
+- **Adjusted Rand Index** : 0.23
+- Le clustering ne retrouve pas naturellement les 10 genres, confirmant le chevauchement des caractéristiques audio entre genres.
+
+## Conclusion
+
+- Un modèle supervisé (HistGradientBoosting) atteint **80% d'accuracy** sur 10 genres
+- Les genres avec des signatures audio distinctives (comedy, iranian) sont bien classés
+- Les genres acoustiques (piano, new-age) sont difficiles à distinguer
+- La **popularity** est la feature la plus discriminante, suivie de l'**instrumentalness**
+
+### Limitations
+- Certains genres partagent des caractéristiques audio similaires
+- La popularité biaise potentiellement la classification
+- 10 genres sur 114 disponibles
+
+### Perspectives
+- Tester d'autres features (paroles, métadonnées artiste)
+- Explorer des architectures deep learning
+- Augmenter le nombre de genres
 
 ## Installation
-
-### Prérequis
-
-- Python 3.8+
-- pip
-
-### Installation des dépendances
-
-```bash
-pip install pandas numpy matplotlib seaborn scipy jupyter
-```
-
-Ou utilisez le fichier requirements.txt :
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Utilisation
+## Dataset
 
-### 1. Télécharger le dataset
+Source : 
+- [Spotify Tracks Dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset)
+- [Spotify Tracks Dataset](https://drive.google.com/file/d/1wyXgXGPw3BtdTx2lk2OGFKmZe5Bd7x7p/view?usp=sharing)
 
-1. Allez sur [Kaggle](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset)
-2. Téléchargez le fichier CSV
-3. Placez-le dans le répertoire du projet sous le nom `dataset.csv`
+- 114 000 morceaux
+- 114 genres
+- 21 colonnes (caractéristiques audio + métadonnées)
 
-### 2. Lancer le notebook
+## Auteurs
 
-```bash
-jupyter notebook
-```
-
-Ouvrez `spotify_analysis.ipynb` et exécutez les cellules dans l'ordre.
-
-## Contenu du notebook
-
-### Prétraitement des données
-
-- Vérification des valeurs manquantes
-- Détection et suppression des doublons
-- Conversion des unités (ms → minutes)
-- Détection des outliers (méthode IQR)
-
-### Analyses exploratives
-
-- Distribution des genres musicaux
-- Analyse de la popularité
-- Distribution des caractéristiques audio
-- Matrice de corrélation entre features
-- Comparaison des caractéristiques par genre
-- Identification des genres les plus populaires
-
-### Visualisations
-
-- Histogrammes de distribution
-- Boxplots pour détecter les outliers
-- Heatmap de corrélation
-- Graphiques comparatifs par genre
-
-## Structure du projet
-
-```
-ML-CAHEROUL/
-├── README.md
-├── .gitignore
-├── spotify_analysis.ipynb
-├── dataset.csv (à télécharger)
-└── requirements.txt (optionnel)
-```
-
-## Résultats attendus
-
-Le notebook permet de :
-- Comprendre la distribution des genres dans le dataset
-- Identifier les caractéristiques audio qui influencent la popularité
-- Comparer les profils musicaux entre différents genres
-- Préparer les données pour des modèles de ML (classification, recommandation)
-
-## Applications potentielles
-
-- Système de recommandation de musique
-- Classification automatique de genres
-- Prédiction de popularité
-- Analyse de tendances musicales
-
-## Auteur
-
-Projet réalisé dans le cadre du cours de Machine Learning - IMT S5
-
-## Licence
-
-Ce projet est à usage éducatif.
+Titouan Cocheril
+Adam Guillouet

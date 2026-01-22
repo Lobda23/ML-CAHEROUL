@@ -1,6 +1,12 @@
+# Data Manipulation & HDF5
 pandas>=1.5.0
+tables>=3.8.0
+h5py>=3.8.0
 numpy>=1.23.0
+
+# Visualization
 matplotlib>=3.8.0
 seaborn>=0.13.0
-scikit-learn>=1.5.0
 
+# Machine Learning & Similarity
+scikit-learn>=1.5.0
