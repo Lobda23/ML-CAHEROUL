@@ -10,7 +10,7 @@ Prédire le **genre musical** (`track_genre`) d'un morceau Spotify à partir de 
 
 Sélection de **10 genres** avec des corrélations équilibrées (0.3 < |corr| < 0.85) pour éviter les données trop faciles ou trop bruitées :
 
-`comedy`, `german`, `hardcore`, `idm`, `iranian`, `new-age`, `piano`, `power-pop`, `show-tunes`, `world-music`
+`disney`, `world-music`, `guitar`, `new-age`, `british`, `j-pop`, `french`, `classical`, `comedy`, `children`
 
 - ~1000 morceaux par genre
 - Classes parfaitement équilibrées
